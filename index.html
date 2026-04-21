@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Learning Copilot</title>
+  <style>
+    :root {
+      --bg: #f5fbf7;
+      --card: #ffffff;
+      --primary: #2f7d5d;
+      --primary-dark: #1f5b43;
+      --accent: #dff3e8;
+      --accent-2: #e7f2ff;
+      --text: #183028;
+      --muted: #5f746d;
+      --border: #d9e7df;
+      --shadow: 0 8px 24px rgba(0,0,0,0.06);
+      --danger: #a94442;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eff8f3 0%, #f7fbff 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 2rem;
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      margin: 0 0 14px;
+      color: var(--primary-dark);
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+      background: var(--primary);
+      color: white;
+      transition: 0.2s ease;
+    }
+
+    .button:hover {
+      background: var(--primary-dark);
+    }
+
+    .button.secondary {
+      background: #edf7f1;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    .button.blue {
+      background: #edf4ff;
+      color: #214f8a;
+      border: 1px solid #d8e5f7;
+    }
+
+    .button.small {
+      width: auto;
+      display: inline-block;
+      padding: 10px 12px;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 8px 10px;
+      background: var(--accent);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin: 4px 6px 0 0;
+      color: var(--primary-dark);
+    }
+
+    .output {
+      min-height: 300px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: #21352d;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: var(--primary-dark);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: #c9e7d4;
+      font-weight: bold;
+    }
+
+    .flashcard {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fcfffd;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .flashcard h4 {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-result {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fbfefd;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 class="title">Job Learning Copilot</h1>
+      <p class="subtitle">
+        Upload your job notes or paste content, then turn it into flashcards, quizzes, matching sets, study guides, and searchable answers.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">Add Your Content</h2>
+        <p class="muted">Paste notes, training material, SOPs, spec text, definitions, or blueprint notes below.</p>
+        <textarea id="sourceContent" placeholder="Paste job content here..."></textarea>
+
+        <input type="file" id="fileInput" accept=".txt,.md,.pdf,.doc,.docx,.png,.jpg,.jpeg" />
+        <button class="button secondary" onclick="handleFileUpload()">Load Text File</button>
+
+        <h2 class="section-title" style="margin-top:18px;">Quick Actions</h2>
+        <button class="button" onclick="generateStudyGuide()">Create Study Guide</button>
+        <button class="button" onclick="generateFlashcards()">Make Flashcards</button>
+        <button class="button" onclick="generateQuiz()">Generate Quiz</button>
+        <button class="button" onclick="generateMatching()">Create Matching Set</button>
+        <button class="button blue" onclick="explainBlueprint()">Explain Blueprint / Diagram</button>
+
+        <div class="footer-note">
+          Note: this GitHub Pages version runs in your browser only. It is a starter version and does not yet connect to ChatGPT or parse PDFs directly.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('ask', this)">Ask</button>
+          <button class="tab" onclick="switchTab('study', this)">Study Output</button>
+          <button class="tab" onclick="switchTab('search', this)">Search</button>
+        </div>
+
+        <div id="tab-ask">
+          <h2 class="section-title">Ask Questions</h2>
+          <input id="questionInput" placeholder="Ask something about your content..." />
+          <div class="row">
+            <button class="button small" onclick="answerQuestion()">Answer Question</button>
+            <button class="button small secondary" onclick="clearOutput()">Clear Output</button>
+          </div>
+          <div id="askOutput" class="output muted">Your answer will appear here.</div>
+        </div>
+
+        <div id="tab-study" style="display:none;">
+          <h2 class="section-title">Study Output</h2>
+          <div id="studyOutput" class="output muted">Your study materials will appear here.</div>
+        </div>
+
+        <div id="tab-search" style="display:none;">
+          <h2 class="section-title">Search Your Content</h2>
+          <input id="searchInput" placeholder="Search keywords..." />
+          <button class="button small" onclick="searchContent()">Search</button>
+          <div id="searchOutput" class="output muted">Search results will appear here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getContent() {
+      return document.getElementById("sourceContent").value.trim();
+    }
+
+    function clearOutput() {
+      document.getElementById("askOutput").textContent = "Your answer will appear here.";
+      document.getElementById("studyOutput").textContent = "Your study materials will appear here.";
+      document.getElementById("searchOutput").textContent = "Search results will appear here.";
+    }
+
+    function switchTab(tabName, el) {
+      document.getElementById("tab-ask").style.display = "none";
+      document.getElementById("tab-study").style.display = "none";
+      document.getElementById("tab-search").style.display = "none";
+
+      document.getElementById("tab-" + tabName).style.display = "block";
+
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function splitIntoSentences(text) {
+      return text
+        .replace(/\n+/g, " ")
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function splitIntoLines(text) {
+      return text
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean);
+    }
+
+    function extractKeywords(text) {
+      const stopWords = new Set([
+        "the","and","is","in","to","of","a","for","on","with","that","this","it","as","are","be","or","by",
+        "an","from","at","if","you","your","we","our","can","will","not","but","all","any","more","than"
+      ]);
+
+      return [...new Set(
+        text.toLowerCase()
+          .replace(/[^a-z0-9\s]/g, "")
+          .split(/\s+/)
+          .filter(word => word.length > 3 && !stopWords.has(word))
+      )];
+    }
+
+    function answerQuestion() {
+      const content = getContent();
+      const question = document.getElementById("questionInput").value.trim();
+      const output = document.getElementById("askOutput");
+
+      if (!content) {
+        output.textContent = "Please paste your content first.";
+        return;
+      }
+
+      if (!question) {
+        output.textContent = "Please type a question first.";
+        return;
+      }
+
+      const sentences = splitIntoSentences(content);
+      const keywords = extractKeywords(question);
+
+      const ranked = sentences
+        .map(sentence => {
+          const lower = sentence.toLowerCase();
+          let score = 0;
+          keywords.forEach(k => {
+            if (lower.includes(k)) score++;
+          });
+          return { sentence, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .filter(item => item.score > 0)
+        .slice(0, 5);
+
+      if (ranked.length === 0) {
+        output.textContent =
+          "I couldn't find a strong match in the pasted content. Try using keywords that appear directly in your notes.";
+        return;
+      }
+
+      output.textContent =
+        "Best matching information from your content:\n\n" +
+        ranked.map((r, i) => `${i + 1}. ${r.sentence}`).join("\n\n");
+    }
+
+    function generateStudyGuide() {
+      const content = getContent();
+      const output = document.getElementById("studyOutput");
+
+      if (!content) {
+        output.textContent = "Please paste your content first.";
+        return;
+      }
+
+      const lines = splitIntoLines(content).slice(0, 30);
+      const keywords = extractKeywords(content).slice(0, 12);
+
+      let guide = "STUDY GUIDE\n\n";
+      guide += "KEY TOPICS\n";
+      guide += keywords.map(k => `• ${capitalize(k)}`).join("\n");
+      guide += "\n\nIMPORTANT NOTES\n";
+      guide += lines.slice(0, 10).map(line => `• ${line}`).join("\n");
+      guide += "\n\nSELF-TEST QUESTIONS\n";
+      guide += keywords.slice(0, 5).map((k, i) => `${i + 1}. What do you know about ${k}?`).join("\n");
+
+      output.textContent = guide;
+      showStudyTab();
+    }
+
+    function generateFlashcards() {
+      const content = getContent();
+      const output = document.getElementById("studyOutput");
+
+      if (!content) {
+        output.textContent = "Please paste your content first.";
+        return;
+      }
+
+      const lines = splitIntoLines(content);
+      let cards = [];
+
+      for (let line of lines) {
+        if (line.includes(":")) {
+          const parts = line.split(":");
+          const front = parts[0].trim();
+          const back = parts.slice(1).join(":").trim();
+          if (front && back) cards.push({ front, back });
+        }
+      }
+
+      if (cards.length === 0) {
+        const keywords = extractKeywords(content).slice(0, 8);
+        cards = keywords.map(word => ({
+          front: `Define: ${capitalize(word)}`,
+          back: `Review the uploaded material for details about ${word}.`
+        }));
+      }
+
+      output.innerHTML = cards.slice(0, 12).map(card => `
+        <div class="flashcard">
+          <h4>Front</h4>
+          <div>${escapeHtml(card.front)}</div>
+          <h4 style="margin-top:12px;">Back</h4>
+          <div>${escapeHtml(card.back)}</div>
+        </div>
+      `).join("");
+
+      showStudyTab();
+    }
+
+    function generateQuiz() {
+      const content = getContent();
+      const output = document.getElementById("studyOutput");
+
+      if (!content) {
+        output.textContent = "Please paste your content first.";
+        return;
+      }
+
+      const lines = splitIntoLines(content).slice(0, 8);
+      if (lines.length === 0) {
+        output.textContent = "Not enough content to build a quiz.";
+        return;
+      }
+
+      let quiz = "QUIZ\n\n";
+      lines.forEach((line, index) => {
+        quiz += `${index + 1}. Explain this concept:\n${line}\n\n`;
+      });
+
+      quiz += "ANSWER KEY / REVIEW\n\n";
+      lines.forEach((line, index) => {
+        quiz += `${index + 1}. Review point: ${line}\n\n`;
+      });
+
+      output.textContent = quiz;
+      showStudyTab();
+    }
+
+    function generateMatching() {
+      const content = getContent();
+      const output = document.getElementById("studyOutput");
+
+      if (!content) {
+        output.textContent = "Please paste your content first.";
+        return;
+      }
+
+      const lines = splitIntoLines(content);
+      let pairs = [];
+
+      for (let line of lines) {
+        if (line.includes(":")) {
+          const parts = line.split(":");
+          const left = parts[0].trim();
+          const right = parts.slice(1).join(":").trim();
+          if (left && right) pairs.push({ left, right });
+        }
+      }
+
+      if (pairs.length === 0) {
+        const keywords = extractKeywords(content).slice(0, 6);
+        pairs = keywords.map((k, i) => ({
+          left: capitalize(k),
+          right: `Definition ${i + 1}`
+        }));
+      }
+
+      let text = "MATCHING SET\n\nCOLUMN A\n";
+      text += pairs.map((p, i) => `${i + 1}. ${p.left}`).join("\n");
+      text += "\n\nCOLUMN B\n";
+      text += shuffle([...pairs]).map((p, i) => `${String.fromCharCode(65 + i)}. ${p.right}`).join("\n");
+      text += "\n\nTip: use your original notes to match them.";
+
+      output.textContent = text;
+      showStudyTab();
+    }
+
+    function explainBlueprint() {
+      const content = getContent();
+      const output = document.getElementById("studyOutput");
+
+      let result = "BLUEPRINT / DIAGRAM EXPLAINER\n\n";
+      result += "This starter version cannot truly read blueprint images yet.\n\n";
+      result += "But once you connect ChatGPT through an API later, this section can:\n";
+      result += "• explain callouts\n";
+      result += "• summarize a plan sheet\n";
+      result += "• identify legends, symbols, and notes\n";
+      result += "• answer questions about uploaded drawings\n\n";
+
+      if (content) {
+        result += "Based on the pasted notes, here are likely important items to review:\n";
+        extractKeywords(content).slice(0, 10).forEach(k => {
+          result += `• ${capitalize(k)}\n`;
+        });
+      }
+
+      output.textContent = result;
+      showStudyTab();
+    }
+
+    function searchContent() {
+      const content = getContent();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const output = document.getElementById("searchOutput");
+
+      if (!content) {
+        output.textContent = "Please paste your content first.";
+        return;
+      }
+
+      if (!query) {
+        output.textContent = "Please type a search term.";
+        return;
+      }
+
+      const lines = splitIntoLines(content);
+      const matches = lines.filter(line => line.toLowerCase().includes(query));
+
+      if (matches.length === 0) {
+        output.textContent = `No results found for "${query}".`;
+        return;
+      }
+
+      output.innerHTML = matches.slice(0, 20).map(line => `
+        <div class="search-result">${escapeHtml(line)}</div>
+      `).join("");
+    }
+
+    function handleFileUpload() {
+      const fileInput = document.getElementById("fileInput");
+      const file = fileInput.files[0];
+      const textarea = document.getElementById("sourceContent");
+
+      if (!file) {
+        alert("Choose a file first.");
+        return;
+      }
+
+      if (
+        file.type === "text/plain" ||
+        file.name.endsWith(".txt") ||
+        file.name.endsWith(".md")
+      ) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          textarea.value = e.target.result;
+        };
+        reader.readAsText(file);
+      } else {
+        alert("This simple GitHub Pages version can only directly load .txt or .md text files. PDFs/images need a real backend later.");
+      }
+    }
+
+    function showStudyTab() {
+      document.getElementById("tab-ask").style.display = "none";
+      document.getElementById("tab-study").style.display = "block";
+      document.getElementById("tab-search").style.display = "none";
+
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      document.querySelectorAll(".tab")[1].classList.add("active");
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function capitalize(word) {
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
